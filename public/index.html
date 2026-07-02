@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Convertisseur XOF / EUR</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app__header">
+      <h1>Conversion Rate</h1>
+      <span class="app__help" title="Taux fixe garanti par traité">?</span>
+    </header>
+
+    <section class="card">
+      <div class="card__title">
+        <span>Currency Converter</span>
+        <span class="chip">Taux fixe</span>
+      </div>
+
+      <!-- If you send -->
+      <div class="field">
+        <div class="field__label">
+          <span>If you send</span>
+        </div>
+        <div class="field__row">
+          <button class="currency" id="fromCurrency" type="button" aria-label="Devise à envoyer">
+            <span class="currency__flag" id="fromFlag">🌍</span>
+            <span class="currency__code" id="fromCode">XOF</span>
+            <span class="currency__caret">▾</span>
+          </button>
+          <input
+            class="field__input"
+            id="amount"
+            type="text"
+            inputmode="decimal"
+            placeholder="Enter amount"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <!-- Swap -->
+      <div class="swap-wrap">
+        <button class="swap" id="swap" type="button" aria-label="Inverser les devises">⇅</button>
+      </div>
+
+      <!-- They will receive -->
+      <div class="field field--muted">
+        <div class="field__label">
+          <span>They will receive</span>
+        </div>
+        <div class="field__row">
+          <button class="currency" id="toCurrency" type="button" aria-label="Devise à recevoir">
+            <span class="currency__flag" id="toFlag">🇪🇺</span>
+            <span class="currency__code" id="toCode">EUR</span>
+            <span class="currency__caret">▾</span>
+          </button>
+          <output class="field__output" id="result">0.00</output>
+        </div>
+      </div>
+
+      <div class="rate-banner" id="rateBanner">1 EUR = 655.957 XOF</div>
+    </section>
+
+    <p class="note">
+      Le franc CFA (XOF) est arrimé à l'euro à un taux fixe garanti par traité :
+      <strong>1 EUR = 655.957 XOF</strong>. Aucune connexion ni base de données requise.
+    </p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
