@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forex Flow | XOF ⇄ EUR Converter</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8h13M17 8l-3.5-3.5M17 8l-3.5 3.5" />
+        <path d="M20 16H7M7 16l3.5-3.5M7 16l3.5 3.5" />
+      </svg>
+      <h1 class="text-headline-lg-mobile topbar__title">Forex Flow</h1>
+    </div>
+    <button class="icon-btn" type="button" aria-label="More options">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg>
+    </button>
+  </header>
+
+  <main class="app">
+    <!-- Conversion card -->
+    <section class="card">
+      <!-- FROM -->
+      <div class="row">
+        <div class="row__head">
+          <span class="text-label-caps row__label">From</span>
+          <button class="chip" id="fromCurrency" type="button" aria-label="Devise à envoyer">
+            <span class="badge badge--xof" id="fromBadge"></span>
+            <span class="chip__code" id="fromCode">XOF</span>
+            <span class="chip__caret">▾</span>
+          </button>
+        </div>
+        <input
+          class="amount-input text-numeral-xl"
+          id="amount"
+          type="text"
+          inputmode="decimal"
+          placeholder="0"
+          autocomplete="off"
+          value="1000"
+        />
+      </div>
+
+      <!-- Swap -->
+      <div class="swap-visual">
+        <div class="swap-visual__line"></div>
+        <button class="swap-btn" id="swap" type="button" aria-label="Inverser les devises">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 10l5-6 5 6M12 4v16M17 14l-5 6-5-6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- TO -->
+      <div class="row">
+        <div class="row__head">
+          <span class="text-label-caps row__label">To</span>
+          <button class="chip" id="toCurrency" type="button" aria-label="Devise à recevoir">
+            <span class="badge badge--eur" id="toBadge">★</span>
+            <span class="chip__code" id="toCode">EUR</span>
+            <span class="chip__caret">▾</span>
+          </button>
+        </div>
+        <output class="amount-output text-numeral-xl" id="result">0.00</output>
+      </div>
+    </section>
+
+    <!-- Rate & trend -->
+    <section class="rate-section">
+      <div class="rate-section__head">
+        <div>
+          <div class="text-label-caps row__label">Live exchange rate</div>
+          <div class="text-body-md rate-value" id="rateValue">1 XOF = 0.001524 EUR</div>
+        </div>
+        <span class="trend-badge">+0.04%</span>
+      </div>
+
+      <div class="chart-card">
+        <svg viewBox="0 0 100 40" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="sparkFill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#006948" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#006948" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M0,35 Q10,32 20,34 T40,30 T60,28 T80,22 T100,20 L100,40 L0,40 Z" fill="url(#sparkFill)" />
+          <path d="M0,35 Q10,32 20,34 T40,30 T60,28 T80,22 T100,20" fill="none" stroke="#006948" stroke-width="2" />
+          <circle cx="100" cy="20" r="1.6" fill="#006948" />
+        </svg>
+      </div>
+      <div class="chart-caption">
+        <span>24h ago</span>
+        <span>Now</span>
+      </div>
+    </section>
+
+    <!-- Keypad -->
+    <section class="keypad" aria-label="Pavé numérique">
+      <button class="keypad__btn" type="button" data-key="1">1</button>
+      <button class="keypad__btn" type="button" data-key="2">2</button>
+      <button class="keypad__btn" type="button" data-key="3">3</button>
+      <button class="keypad__btn" type="button" data-key="4">4</button>
+      <button class="keypad__btn" type="button" data-key="5">5</button>
+      <button class="keypad__btn" type="button" data-key="6">6</button>
+      <button class="keypad__btn" type="button" data-key="7">7</button>
+      <button class="keypad__btn" type="button" data-key="8">8</button>
+      <button class="keypad__btn" type="button" data-key="9">9</button>
+      <button class="keypad__btn" type="button" data-key=".">.</button>
+      <button class="keypad__btn" type="button" data-key="0">0</button>
+      <button class="keypad__btn keypad__btn--erase" type="button" id="erase" aria-label="Effacer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6H8l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z" />
+          <path d="M13 10l4 4M17 10l-4 4" />
+        </svg>
+      </button>
+    </section>
+
+    <button class="cta" id="convert" type="button">Convert</button>
+
+    <p class="note">
+      The West African CFA franc (XOF) is pegged to the euro at a fixed, treaty-guaranteed rate of
+      <strong>655.957 XOF</strong> per euro. Everything above runs in your browser — no server, no database.
+    </p>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__links">
+      <a href="#">Terms of Service</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Rate Alerts</a>
+    </div>
+    <p class="footer__copy" id="copyright">© 2026 Forex Flow. Real-time rates by OpenExchange.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
