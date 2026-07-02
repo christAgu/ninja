@@ -22,6 +22,7 @@ require('./src/routes/update')(app)
 require('./src/routes/creat')(app)
 require('./src/routes/delete')(app)
 require('./src/routes/login')(app)
+require('./src/routes/convert')(app)
 
 //gestion d'erreur
 app.use(({res}) => {
