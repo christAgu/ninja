@@ -3,8 +3,8 @@
 const XOF_PER_EUR = 655.957;
 
 const CURRENCIES = {
-  XOF: { code: "XOF", name: "Franc CFA", flag: "🌍", decimals: 0 },
-  EUR: { code: "EUR", name: "Euro", flag: "🇪🇺", decimals: 2 },
+  XOF: { code: "XOF", badgeClass: "badge--xof", badgeText: "", decimals: 0 },
+  EUR: { code: "EUR", badgeClass: "badge--eur", badgeText: "★", decimals: 2 },
 };
 
 // État courant des deux devises.
@@ -24,14 +24,13 @@ function convert(amount, from, to) {
 // --- Formatage ----------------------------------------------------------
 function formatAmount(value, code) {
   const { decimals } = CURRENCIES[code];
-  return new Intl.NumberFormat("fr-FR", {
+  return new Intl.NumberFormat("en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(value);
 }
 
 function parseAmount(raw) {
-  // Accepte "1 000,50" comme "1000.50".
   const cleaned = String(raw).replace(/\s/g, "").replace(",", ".");
   const n = parseFloat(cleaned);
   return Number.isFinite(n) && n >= 0 ? n : null;
@@ -40,22 +39,27 @@ function parseAmount(raw) {
 // --- Références DOM ------------------------------------------------------
 const amountInput = document.getElementById("amount");
 const resultOutput = document.getElementById("result");
-const rateBanner = document.getElementById("rateBanner");
 const swapBtn = document.getElementById("swap");
+const eraseBtn = document.getElementById("erase");
+const convertBtn = document.getElementById("convert");
+const rateValueEl = document.getElementById("rateValue");
+const copyrightEl = document.getElementById("copyright");
 const els = {
-  fromFlag: document.getElementById("fromFlag"),
+  fromBadge: document.getElementById("fromBadge"),
   fromCode: document.getElementById("fromCode"),
-  toFlag: document.getElementById("toFlag"),
+  toBadge: document.getElementById("toBadge"),
   toCode: document.getElementById("toCode"),
 };
 
-// --- Rendu --------------------------------------------------------------
+// --- Rendu ----------------------------------------------------------------
 function renderCurrencies() {
   const from = CURRENCIES[state.from];
   const to = CURRENCIES[state.to];
-  els.fromFlag.textContent = from.flag;
+  els.fromBadge.className = "badge " + from.badgeClass;
+  els.fromBadge.textContent = from.badgeText;
   els.fromCode.textContent = from.code;
-  els.toFlag.textContent = to.flag;
+  els.toBadge.className = "badge " + to.badgeClass;
+  els.toBadge.textContent = to.badgeText;
   els.toCode.textContent = to.code;
 }
 
@@ -65,24 +69,63 @@ function renderResult() {
     resultOutput.textContent = formatAmount(0, state.to);
     return;
   }
-  const converted = convert(amount, state.from, state.to);
-  resultOutput.textContent = formatAmount(converted, state.to);
+  resultOutput.textContent = formatAmount(convert(amount, state.from, state.to), state.to);
 }
 
-// --- Interactions -------------------------------------------------------
+function renderRateValue() {
+  // Taux affiché dans le sens 1 unité de la devise "From" -> devise "To", calculé (pas figé en dur).
+  const rate = convert(1, state.from, state.to);
+  const decimals = state.to === "EUR" ? 6 : 3;
+  rateValueEl.textContent = `1 ${state.from} = ${rate.toFixed(decimals)} ${state.to}`;
+}
+
+// --- Interactions -----------------------------------------------------------
 function swap() {
   [state.from, state.to] = [state.to, state.from];
   renderCurrencies();
   renderResult();
+  renderRateValue();
 }
 
-amountInput.addEventListener("input", renderResult);
+amountInput.addEventListener("input", () => {
+  renderResult();
+  renderRateValue();
+});
 swapBtn.addEventListener("click", swap);
-
-// Cliquer sur une pastille de devise inverse aussi le sens (2 devises seulement).
 document.getElementById("fromCurrency").addEventListener("click", swap);
 document.getElementById("toCurrency").addEventListener("click", swap);
+
+// Pavé numérique : agit directement sur le champ de saisie, comme la frappe au clavier.
+document.querySelectorAll(".keypad__btn[data-key]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const key = btn.dataset.key;
+    if (key === "." && amountInput.value.includes(".")) return;
+    amountInput.value += key;
+    renderResult();
+    renderRateValue();
+  });
+});
+
+eraseBtn.addEventListener("click", () => {
+  amountInput.value = amountInput.value.slice(0, -1);
+  renderResult();
+  renderRateValue();
+});
+
+// Bouton "Convert" : confirmation visuelle uniquement, aucun appel réseau (pas de backend en jeu).
+let convertTimer = null;
+convertBtn.addEventListener("click", () => {
+  clearTimeout(convertTimer);
+  convertBtn.textContent = "Rate locked ✓";
+  convertBtn.disabled = true;
+  convertTimer = setTimeout(() => {
+    convertBtn.textContent = "Convert";
+    convertBtn.disabled = false;
+  }, 1500);
+});
 
 // --- Init ---------------------------------------------------------------
 renderCurrencies();
 renderResult();
+renderRateValue();
+copyrightEl.textContent = `© ${new Date().getFullYear()} Forex Flow. Real-time rates by OpenExchange.`;
